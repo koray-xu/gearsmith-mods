@@ -22,6 +22,7 @@ examples, AI skills, and the mods we publish.
 | `community/` | mods from other authors, one folder each, added by pull request. |
 | `.claude/skills/` | skills for AI agents (Claude Code, Codex and others that read `SKILL.md`). |
 | `docs/api-reference.en.md` | every sandbox function and hook. |
+| `docs/api-changelog.en.md` | which game update opened which API, newest first (updated automatically). |
 | `sdk/`, `schemas/` | the API as `.sgd` stubs and JSON; JSON Schema for manifests. |
 | `tools/request-api.py` | ask us for an API the mod needs but the game does not have yet. |
 
@@ -75,6 +76,7 @@ The in-game Mods page has a "Make mods with AI" entry that opens this repository
 | `community/` | 其他作者的模组，每个一个文件夹，用 Pull Request 加进来。 |
 | `.claude/skills/` | 给 AI 用的 skill（Claude Code、Codex 等会读 `SKILL.md` 的工具）。 |
 | `docs/api-reference.zh.md` | 沙盒里能用的全部函数和钩子（英文版 `api-reference.en.md`）。 |
+| `docs/api-changelog.zh.md` | 每次游戏更新开放了哪些接口，最新的在最上面（自动更新）。 |
 | `sdk/`、`schemas/` | 接口的 `.sgd` 存根和 JSON；清单的 JSON Schema。 |
 | `tools/request-api.py` | 模组需要、游戏还没有的接口，用它告诉我们。 |
 

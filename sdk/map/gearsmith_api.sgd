@@ -1,0 +1,8 @@
+trait_name GearsmithApi
+## Maps have their own host interface. Only roll is available.
+## zh: 地图只有一个宿主函数 roll，不能调用战斗接口。
+
+## @parts map
+## Returns an integer from zero to bound - 1 using the floor seed and salt.
+## zh: 按楼层种子和编号 salt 取数，范围是 0 到 bound - 1。
+@abstract func roll(salt: int, bound: int) -> int

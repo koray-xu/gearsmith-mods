@@ -23,6 +23,34 @@ trait_name GearsmithApi
 
 # ---------------------------------------------------------------- the hero
 
+## Current hero health, max_health and shield, or {} outside active gameplay hooks.
+## zh: 当前主角的 health、max_health 和 shield，非生效中的战斗回调返回空字典。
+## @parts move upgrade school
+@abstract func hero_vitals() -> Dictionary
+## Reduce incoming damage before shields. 0.1 means 10%. Up to 40% for 4 s, subject to the shared cap.
+## zh: 护盾前减伤。0.1 表示 10%，最多 40%，最长 4 秒，仍受游戏总减伤上限限制。
+## @parts move upgrade school
+@abstract func reduce_damage(share: float, seconds: float) -> void
+## Add up to 50% of pre-defence weapon damage for up to 4 s. No piercing full blocks or invulnerability.
+## zh: 武器命中追加防御前伤害的一部分，最多 50%，最长 4 秒。不穿透完全格挡和无敌。
+## @parts move upgrade school
+@abstract func true_damage(share: float, seconds: float) -> void
+## Heal up to 25% of HP removed by weapon hits for up to 4 s. Shared combat recovery limit applies.
+## zh: 按武器实际扣除的生命吸血，最多 25%，最长 4 秒，计入战斗回复额度。
+## @parts move upgrade school
+@abstract func lifesteal(share: float, seconds: float) -> void
+## Recover up to 5% of max health once per 0.5 s within the combat allowance. Returns whether HP rose.
+## zh: 每 0.5 秒可回复最多 5% 最大生命，共用战斗回复额度。返回生命是否增加。
+## @parts move upgrade school
+@abstract func heal_self(share: float) -> bool
+## Gain a shield of up to 5% max health once per second, subject to the ward cap. Returns whether shield rose.
+## zh: 每秒可获得最多 5% 最大生命的护盾，受护盾上限限制。返回护盾是否增加。
+## @parts move upgrade school
+@abstract func gain_shield(share: float) -> bool
+## Dash up to 192 units, once per 0.5 s. Zero seconds blinks, otherwise 0.05 to 0.4 s. Stops at walls, no invulnerability.
+## zh: 沿 dir 位移，最多 192 单位，间隔 0.5 秒。0 秒为闪现，其余为 0.05 到 0.4 秒的突进。遇墙停下，不附带无敌。
+## @parts move upgrade school
+@abstract func dash_hero(dir: Vector2, distance: float, seconds: float) -> bool
 ## Feet position.
 ## zh: 返回主角脚底的世界坐标。
 @abstract func hero_position() -> Vector2

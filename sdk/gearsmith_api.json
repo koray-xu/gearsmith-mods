@@ -1,10 +1,46 @@
 {
+  "game_version": "1.1.3",
+  "map_host": {
+    "trait": "GearsmithApi",
+    "file": "mods_sdk/map/gearsmith_api.sgd",
+    "sha256": "caf369e278e4d46fdd3cf1caeef083ef49266da0347a464d2ab2ba475ee08b1c",
+    "description": {
+      "zh": "地图只有一个宿主函数 roll，不能调用战斗接口。",
+      "en": "Maps have their own host interface. Only roll is available."
+    },
+    "required": [
+      {
+        "name": "roll",
+        "parameters": [
+          {
+            "name": "salt",
+            "type": "int"
+          },
+          {
+            "name": "bound",
+            "type": "int"
+          }
+        ],
+        "returns": "int",
+        "signature": "roll(salt: int, bound: int) -> int",
+        "description": {
+          "zh": "按楼层种子和编号 salt 取数，范围是 0 到 bound - 1。",
+          "en": "Returns an integer from zero to bound - 1 using the floor seed and salt."
+        },
+        "group": "general",
+        "allowed_parts": [
+          "map"
+        ]
+      }
+    ],
+    "optional": []
+  },
   "api_version": 4,
   "manifest_api_version": 3,
   "host": {
     "trait": "GearsmithApi",
     "file": "mods_sdk/gearsmith_api.sgd",
-    "sha256": "d81eb3a4f57edf9395858f56c417746bfb69ccf56dae916e5a830e4e1cb3acbb",
+    "sha256": "4d5eb83ea0b78765d1ebbb36ad1cecf3e7da07b5b7977088e597baddde13b594",
     "description": {
       "zh": "这是沙盒脚本的宿主接口。使用普通数值、向量、颜色、字符串、数组和字典。敌人和队友用编号引用，时间用秒，坐标用世界像素。清单的 api_version 仍填 3。",
       "en": "Everything a mod script may ask of the game (Mod API 4, sandboxed). The mod gets one object of this kind in mod_init and nothing else: no nodes, no files, no network, no clipboard. Every value in and out is a number, a vector, a colour, a string, an array or a dictionary of those. Foes and teammates are named by an integer id; positions are world pixels; times are seconds. The game clamps every argument (counts, radii, times, damage scales), so a wrong number never breaks a run."
@@ -60,6 +96,168 @@
         },
         "group": "general",
         "allowed_parts": []
+      },
+      {
+        "name": "hero_vitals",
+        "parameters": [],
+        "returns": "Dictionary",
+        "signature": "hero_vitals() -> Dictionary",
+        "description": {
+          "zh": "当前主角的 health、max_health 和 shield，非生效中的战斗回调返回空字典。",
+          "en": "Current hero health, max_health and shield, or {} outside active gameplay hooks."
+        },
+        "group": "the hero",
+        "allowed_parts": [
+          "move",
+          "upgrade",
+          "school"
+        ]
+      },
+      {
+        "name": "reduce_damage",
+        "parameters": [
+          {
+            "name": "share",
+            "type": "float"
+          },
+          {
+            "name": "seconds",
+            "type": "float"
+          }
+        ],
+        "returns": "void",
+        "signature": "reduce_damage(share: float, seconds: float) -> void",
+        "description": {
+          "zh": "护盾前减伤。0.1 表示 10%，最多 40%，最长 4 秒，仍受游戏总减伤上限限制。",
+          "en": "Reduce incoming damage before shields. 0.1 means 10%. Up to 40% for 4 s, subject to the shared cap."
+        },
+        "group": "the hero",
+        "allowed_parts": [
+          "move",
+          "upgrade",
+          "school"
+        ]
+      },
+      {
+        "name": "true_damage",
+        "parameters": [
+          {
+            "name": "share",
+            "type": "float"
+          },
+          {
+            "name": "seconds",
+            "type": "float"
+          }
+        ],
+        "returns": "void",
+        "signature": "true_damage(share: float, seconds: float) -> void",
+        "description": {
+          "zh": "武器命中追加防御前伤害的一部分，最多 50%，最长 4 秒。不穿透完全格挡和无敌。",
+          "en": "Add up to 50% of pre-defence weapon damage for up to 4 s. No piercing full blocks or invulnerability."
+        },
+        "group": "the hero",
+        "allowed_parts": [
+          "move",
+          "upgrade",
+          "school"
+        ]
+      },
+      {
+        "name": "lifesteal",
+        "parameters": [
+          {
+            "name": "share",
+            "type": "float"
+          },
+          {
+            "name": "seconds",
+            "type": "float"
+          }
+        ],
+        "returns": "void",
+        "signature": "lifesteal(share: float, seconds: float) -> void",
+        "description": {
+          "zh": "按武器实际扣除的生命吸血，最多 25%，最长 4 秒，计入战斗回复额度。",
+          "en": "Heal up to 25% of HP removed by weapon hits for up to 4 s. Shared combat recovery limit applies."
+        },
+        "group": "the hero",
+        "allowed_parts": [
+          "move",
+          "upgrade",
+          "school"
+        ]
+      },
+      {
+        "name": "heal_self",
+        "parameters": [
+          {
+            "name": "share",
+            "type": "float"
+          }
+        ],
+        "returns": "bool",
+        "signature": "heal_self(share: float) -> bool",
+        "description": {
+          "zh": "每 0.5 秒可回复最多 5% 最大生命，共用战斗回复额度。返回生命是否增加。",
+          "en": "Recover up to 5% of max health once per 0.5 s within the combat allowance. Returns whether HP rose."
+        },
+        "group": "the hero",
+        "allowed_parts": [
+          "move",
+          "upgrade",
+          "school"
+        ]
+      },
+      {
+        "name": "gain_shield",
+        "parameters": [
+          {
+            "name": "share",
+            "type": "float"
+          }
+        ],
+        "returns": "bool",
+        "signature": "gain_shield(share: float) -> bool",
+        "description": {
+          "zh": "每秒可获得最多 5% 最大生命的护盾，受护盾上限限制。返回护盾是否增加。",
+          "en": "Gain a shield of up to 5% max health once per second, subject to the ward cap. Returns whether shield rose."
+        },
+        "group": "the hero",
+        "allowed_parts": [
+          "move",
+          "upgrade",
+          "school"
+        ]
+      },
+      {
+        "name": "dash_hero",
+        "parameters": [
+          {
+            "name": "dir",
+            "type": "Vector2"
+          },
+          {
+            "name": "distance",
+            "type": "float"
+          },
+          {
+            "name": "seconds",
+            "type": "float"
+          }
+        ],
+        "returns": "bool",
+        "signature": "dash_hero(dir: Vector2, distance: float, seconds: float) -> bool",
+        "description": {
+          "zh": "沿 dir 位移，最多 192 单位，间隔 0.5 秒。0 秒为闪现，其余为 0.05 到 0.4 秒的突进。遇墙停下，不附带无敌。",
+          "en": "Dash up to 192 units, once per 0.5 s. Zero seconds blinks, otherwise 0.05 to 0.4 s. Stops at walls, no invulnerability."
+        },
+        "group": "the hero",
+        "allowed_parts": [
+          "move",
+          "upgrade",
+          "school"
+        ]
       },
       {
         "name": "hero_position",
@@ -1591,6 +1789,66 @@
   },
   "parts": [
     {
+      "trait": "GearsmithMap",
+      "file": "mods_sdk/gearsmith_map.sgd",
+      "sha256": "a7423183a2bdd15a7a9518afdfc8a18de5189730c17f5bf1efd13a5df9ab4d0a",
+      "description": {
+        "zh": "每层重新创建脚本。所有随机选择都从 seed 算。",
+        "en": "A fresh instance per floor. Use seed for all choices."
+      },
+      "required": [
+        {
+          "name": "mod_init",
+          "parameters": [
+            {
+              "name": "api",
+              "type": "GearsmithApi"
+            }
+          ],
+          "returns": "void",
+          "signature": "mod_init(api: GearsmithApi) -> void",
+          "description": {
+            "zh": "初始化时没有战斗状态。",
+            "en": "Initialize without any gameplay state."
+          },
+          "group": "general",
+          "allowed_parts": []
+        },
+        {
+          "name": "generate",
+          "parameters": [
+            {
+              "name": "floor",
+              "type": "int"
+            },
+            {
+              "name": "seed",
+              "type": "int"
+            },
+            {
+              "name": "party",
+              "type": "int"
+            }
+          ],
+          "returns": "Dictionary",
+          "signature": "generate(floor: int, seed: int, party: int) -> Dictionary",
+          "description": {
+            "zh": "返回连通的挑战地图，包含 rows、spawns 和 components。",
+            "en": "Return rows, spawns and components for a connected challenge map."
+          },
+          "group": "general",
+          "allowed_parts": []
+        }
+      ],
+      "optional": [],
+      "kind": "map",
+      "name": {
+        "zh": "楼层地图",
+        "en": "Floor map"
+      },
+      "manifest_section": "spire_maps"
+    },
+    {
       "trait": "GearsmithCharacter",
       "file": "mods_sdk/gearsmith_character.sgd",
       "sha256": "dc99dccc51f30c74d08a12582b2916d44f81aac576f81711cdff7e7917369224",
@@ -2648,7 +2906,7 @@
     }
   ],
   "markdown_sha256": {
-    "docs/modding-api.md": "673ff80657bda6b66023b69e5ffa5ff805c335a0cd472d3e6dc3320184e90dc1",
-    "docs/modding-api.en.md": "db826a71adce6394673e1705a5adb8a64b0404d48efecdcc8d78c1e017ed9fe7"
+    "docs/modding-api.md": "a7d6f8e070d07ceb480685aeddeeff208f108c7b3cd4af5a9292db262450ce5c",
+    "docs/modding-api.en.md": "d9c725063863344f890a5f40dd72e256410d7a62d5467f54890358bcd2a1f009"
   }
 }

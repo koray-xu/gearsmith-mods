@@ -1,0 +1,43 @@
+name: API changelog
+
+# Rebuilds docs/api-changelog.{zh,en}.md whenever the SDK changes, and commits
+# the result back to main. Pushes made with GITHUB_TOKEN do not start another run.
+on:
+  push:
+    branches: [main]
+    paths:
+      - sdk/gearsmith_api.json
+      - tools/api-changelog.py
+      - .github/workflows/api-changelog.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: api-changelog
+  cancel-in-progress: false
+
+jobs:
+  changelog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Rebuild changelog
+        run: python tools/api-changelog.py
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- docs/api-changelog.zh.md docs/api-changelog.en.md; then
+            echo "Changelog already up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add docs/api-changelog.zh.md docs/api-changelog.en.md
+          git commit -m "API changelog: update from sdk/gearsmith_api.json"
+          git push

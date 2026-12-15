@@ -6,9 +6,7 @@
 
 这是沙盒脚本的宿主接口。使用普通数值、向量、颜色、字符串、数组和字典。敌人和队友用编号引用，时间用秒，坐标用世界像素。清单的 api_version 仍填 3。
 
-[作者入门](../.claude/skills/gearsmith-mod-api/SKILL.md) · [孙悟空示例](../mods/monkey-king/) · [JSON](../sdk/gearsmith_api.json)
-
-> 下一个游戏更新起可用（还没上线）：`show_hero`、`hero_anims`、`hero_play`、`figure`、`spawn_monster`、绘图命令 `9 FIG`，以及清单里每个动作 16 帧、自定义动作名、`speeds`、`loops`、武器线 `figures`。在已上线的游戏里调用会报错，发布模组前先确认玩家的游戏版本。
+[作者入门](../.claude/skills/gearsmith-mod-api/SKILL.md) · [孙悟空示例](../mods/monkey-king/) · [JSON](../sdk/gearsmith_api.json) · [更新日志](api-changelog.zh.md)
 
 ## 沙盒里写得快
 
@@ -16,6 +14,13 @@
 - 每帧循环里少用常量数组下标、临时数组字面量和打包数组逐项写入。
 - 每个绘图钩子合并成一次 PackedFloat32Array 返回。用 SEG、RING 和 ARC 把像素布置交给宿主。
 - 用最重一帧验证预算，尤其要让持续特效同时出现。
+
+## 地图专用接口
+
+地图只有一个宿主函数 roll，不能调用战斗接口。
+
+- `roll(salt: int, bound: int) -> int` **(楼层地图)** — 按楼层种子和编号 salt 取数，范围是 0 到 bound - 1。
+
 
 ## 通用
 
@@ -26,6 +31,13 @@
 
 ## 主角
 
+- `hero_vitals() -> Dictionary` **(武器线、改造效果、流派)** — 当前主角的 health、max_health 和 shield，非生效中的战斗回调返回空字典。
+- `reduce_damage(share: float, seconds: float) -> void` **(武器线、改造效果、流派)** — 护盾前减伤。0.1 表示 10%，最多 40%，最长 4 秒，仍受游戏总减伤上限限制。
+- `true_damage(share: float, seconds: float) -> void` **(武器线、改造效果、流派)** — 武器命中追加防御前伤害的一部分，最多 50%，最长 4 秒。不穿透完全格挡和无敌。
+- `lifesteal(share: float, seconds: float) -> void` **(武器线、改造效果、流派)** — 按武器实际扣除的生命吸血，最多 25%，最长 4 秒，计入战斗回复额度。
+- `heal_self(share: float) -> bool` **(武器线、改造效果、流派)** — 每 0.5 秒可回复最多 5% 最大生命，共用战斗回复额度。返回生命是否增加。
+- `gain_shield(share: float) -> bool` **(武器线、改造效果、流派)** — 每秒可获得最多 5% 最大生命的护盾，受护盾上限限制。返回护盾是否增加。
+- `dash_hero(dir: Vector2, distance: float, seconds: float) -> bool` **(武器线、改造效果、流派)** — 沿 dir 位移，最多 192 单位，间隔 0.5 秒。0 秒为闪现，其余为 0.05 到 0.4 秒的突进。遇墙停下，不附带无敌。
 - `hero_position() -> Vector2` — 返回主角脚底的世界坐标。
 - `hero_point(name: String) -> Vector2` — 返回 hand、head 或 feet 对应的世界坐标。
 - `facing() -> Vector2` — 返回主角朝向的单位向量。
@@ -135,6 +147,17 @@
 - `9 FIG id frame x y sx sy turn r g b a` — 武器线 figures 的一帧，脚底对齐整像素；sx 为 -1 时镜像，缩放 1 或 2 保持像素方正
 
 ## 部件钩子
+
+### 楼层地图 · `GearsmithMap`
+
+每层重新创建脚本。所有随机选择都从 seed 算。
+
+`uses GearsmithMap` · `spire_maps`
+
+**必填**
+
+- `mod_init(api: GearsmithApi) -> void` — 初始化时没有战斗状态。
+- `generate(floor: int, seed: int, party: int) -> Dictionary` — 返回连通的挑战地图，包含 rows、spawns 和 components。
 
 ### 角色 · `GearsmithCharacter`
 

@@ -14,6 +14,8 @@ Reference files in this repo:
 - `docs/api-reference.en.md` (and `.zh.md`): every function the sandbox
   gives a script, and every hook each script part can have. Generated from
   the game; do not edit by hand.
+- `docs/api-changelog.en.md` (and `.zh.md`): which game version first had
+  each function. Players on an older build cannot call newer ones.
 - `sdk/*.sgd`: the same hooks as stubs (`gearsmith_move.sgd`,
   `gearsmith_monster.sgd`, `gearsmith_character.sgd`, `gearsmith_school.sgd`,
   `gearsmith_upgrade.sgd`) and the API object (`gearsmith_api.sgd`).
@@ -127,7 +129,7 @@ selection" in the mod's settings.
 `update`; every machine runs `draw`, so everything a teammate must see has to
 be in the monster's own state dictionary, never in script locals.
 
-### Animations (next game update)
+### Animations (game 1.1.3 and later)
 - `frames` of a character or a monster: 1 to 16 PNGs per animation, at most
   24 animations. Use the game's names or your own: lower case, starting with a
   letter, only `a-z`, `0-9` and `_`, at most 24 characters.

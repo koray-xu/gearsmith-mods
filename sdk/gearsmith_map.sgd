@@ -1,0 +1,10 @@
+trait_name GearsmithMap
+## A fresh instance per floor. Use seed for all choices.
+## zh: 每层重新创建脚本。所有随机选择都从 seed 算。
+
+## Initialize without any gameplay state.
+## zh: 初始化时没有战斗状态。
+@abstract func mod_init(api: GearsmithApi) -> void
+## Return rows, spawns and components for a connected challenge map.
+## zh: 返回连通的挑战地图，包含 rows、spawns 和 components。
+@abstract func generate(floor: int, seed: int, party: int) -> Dictionary

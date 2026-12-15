@@ -6,9 +6,7 @@ Use `.sgd` for sandbox scripts and `3` for `api_version` in the package manifest
 
 Everything a mod script may ask of the game (Mod API 4, sandboxed). The mod gets one object of this kind in mod_init and nothing else: no nodes, no files, no network, no clipboard. Every value in and out is a number, a vector, a colour, a string, an array or a dictionary of those. Foes and teammates are named by an integer id; positions are world pixels; times are seconds. The game clamps every argument (counts, radii, times, damage scales), so a wrong number never breaks a run.
 
-[Author guide](../.claude/skills/gearsmith-mod-api/SKILL.md) · [Monkey King example](../mods/monkey-king/) · [JSON](../sdk/gearsmith_api.json)
-
-> Available from the next game update (not live yet): `show_hero`, `hero_anims`, `hero_play`, `figure`, `spawn_monster`, the `9 FIG` draw command, and in the manifest 16 frames per animation, your own animation names, `speeds`, `loops` and weapon-line `figures`. Calling them in the live game fails; check the players' game version before you publish.
+[Author guide](../.claude/skills/gearsmith-mod-api/SKILL.md) · [Monkey King example](../mods/monkey-king/) · [JSON](../sdk/gearsmith_api.json) · [Changelog](api-changelog.en.md)
 
 ## Performance
 
@@ -16,6 +14,13 @@ Everything a mod script may ask of the game (Mod API 4, sandboxed). The mod gets
 - Avoid indexed reads from constant arrays, temporary array literals and individual packed-array writes in per-frame loops.
 - Return one PackedFloat32Array batch per draw hook. Use SEG, RING and ARC to let the host place pixels.
 - Measure the busiest frame with overlapping effects to check the instruction budget.
+
+## Map host
+
+Maps have their own host interface. Only roll is available.
+
+- `roll(salt: int, bound: int) -> int` **(Floor map)** — Returns an integer from zero to bound - 1 using the floor seed and salt.
+
 
 ## General
 
@@ -26,6 +31,13 @@ Everything a mod script may ask of the game (Mod API 4, sandboxed). The mod gets
 
 ## Hero
 
+- `hero_vitals() -> Dictionary` **(Weapon line、Upgrade effect、School)** — Current hero health, max_health and shield, or {} outside active gameplay hooks.
+- `reduce_damage(share: float, seconds: float) -> void` **(Weapon line、Upgrade effect、School)** — Reduce incoming damage before shields. 0.1 means 10%. Up to 40% for 4 s, subject to the shared cap.
+- `true_damage(share: float, seconds: float) -> void` **(Weapon line、Upgrade effect、School)** — Add up to 50% of pre-defence weapon damage for up to 4 s. No piercing full blocks or invulnerability.
+- `lifesteal(share: float, seconds: float) -> void` **(Weapon line、Upgrade effect、School)** — Heal up to 25% of HP removed by weapon hits for up to 4 s. Shared combat recovery limit applies.
+- `heal_self(share: float) -> bool` **(Weapon line、Upgrade effect、School)** — Recover up to 5% of max health once per 0.5 s within the combat allowance. Returns whether HP rose.
+- `gain_shield(share: float) -> bool` **(Weapon line、Upgrade effect、School)** — Gain a shield of up to 5% max health once per second, subject to the ward cap. Returns whether shield rose.
+- `dash_hero(dir: Vector2, distance: float, seconds: float) -> bool` **(Weapon line、Upgrade effect、School)** — Dash up to 192 units, once per 0.5 s. Zero seconds blinks, otherwise 0.05 to 0.4 s. Stops at walls, no invulnerability.
 - `hero_position() -> Vector2` — Feet position.
 - `hero_point(name: String) -> Vector2` — A point on the hero's body: "hand", "head" or "feet".
 - `facing() -> Vector2` — The way the hero faces (unit vector).
@@ -135,6 +147,17 @@ A draw hook returns a batch of commands. Write each opcode followed by its param
 - `9 FIG id frame x y sx sy turn r g b a` — A frame of the weapon line's figures, feet on whole pixels; sx -1 mirrors, scale 1 or 2 keeps pixels square
 
 ## Part hooks
+
+### Floor map · `GearsmithMap`
+
+A fresh instance per floor. Use seed for all choices.
+
+`uses GearsmithMap` · `spire_maps`
+
+**Required**
+
+- `mod_init(api: GearsmithApi) -> void` — Initialize without any gameplay state.
+- `generate(floor: int, seed: int, party: int) -> Dictionary` — Return rows, spawns and components for a connected challenge map.
 
 ### Character · `GearsmithCharacter`
 
