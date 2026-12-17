@@ -1,5 +1,9 @@
 # GEARSMITH Mods · 装备大师模组
 
+> **This repository has moved to [DLHTX/gearsmith-mods](https://github.com/DLHTX/gearsmith-mods).** I forgot the password of this account, so new updates go there. This copy is no longer updated.
+>
+> **仓库已迁到 [DLHTX/gearsmith-mods](https://github.com/DLHTX/gearsmith-mods)。** 突然忘了这个账号的密码，所以迁了过去，以后的更新都在那边，这里不再更新。
+
 [English](#english) · [中文](#中文)
 
 ---
